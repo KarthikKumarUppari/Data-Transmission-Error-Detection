@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRC Error Detection Simulator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🔐 CRC Error Detection Simulator</h1>
+            <p class="subtitle">Interactive Project-Based Learning Tool for Data Transmission Error Detection</p>
+        </header>
+
+        <!-- Educational Section -->
+        <section class="card educational-section" id="educationalSection">
+            <div class="section-header">
+                <h2>📘 How CRC Works</h2>
+                <button class="btn btn--secondary btn--sm" onclick="toggleEducational()">Toggle Info</button>
+            </div>
+            <div id="educationalContent" class="educational-content">
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h3>What is CRC?</h3>
+                        <p>Cyclic Redundancy Check (CRC) is an error-detecting code commonly used in digital networks and storage devices to detect accidental changes to raw data.</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>How It Works</h3>
+                        <p>The sender divides the data by a generator polynomial using modulo-2 binary division. The remainder becomes the CRC bits appended to the data. The receiver performs the same division on received data - if remainder is 0, no error is detected.</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Real-World Uses</h3>
+                        <p>CRC is used in Ethernet, ZIP files, PNG images, network protocols (TCP/IP), and storage devices to ensure data integrity during transmission and storage.</p>
+                    </div>
+                </div>
+                <div class="flowchart-container">
+                    <h3>CRC Process Flow</h3>
+                    <img src="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/b7372f5b400309692d1096eacd64d775/f97bb1b7-3348-429e-a545-1bc5d3c1211e/f5048f69.png" alt="CRC Flowchart" class="flowchart-image">
+                </div>
+                <div class="comparison-container">
+                    <h3>Error Detection Techniques Comparison</h3>
+                    <img src="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/b7372f5b400309692d1096eacd64d775/9e8187d5-0b14-4422-a136-26a8950f9b09/40b64dbc.png" alt="Error Detection Comparison" class="comparison-image">
+                </div>
+            </div>
+        </section>
+
+        <!-- Input Section -->
+        <section class="card input-section">
+            <h2>📥 Step 1: Input Data</h2>
+            <div class="form-group">
+                <label class="form-label">Binary Data (0s and 1s only)</label>
+                <input type="text" id="binaryData" class="form-control" placeholder="Enter binary data (e.g., 100100)" value="100100">
+                <small class="form-help">Enter the binary data you want to transmit</small>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Generator Polynomial</label>
+                <select id="generatorSelect" class="form-control" onchange="updateGeneratorInput()">
+                    <option value="custom">Custom</option>
+                    <option value="1101" selected>CRC-4: 1101 (4-bit)</option>
+                    <option value="11011">CRC-5: 11011 (5-bit)</option>
+                    <option value="110101">CRC-6: 110101 (6-bit)</option>
+                    <option value="1011">CRC-4 Alt: 1011 (4-bit)</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Generator Value</label>
+                <input type="text" id="generatorValue" class="form-control" placeholder="Enter generator polynomial" value="1101">
+                <small class="form-help">The divisor polynomial for CRC calculation</small>
+            </div>
+
+            <div class="preset-buttons">
+                <h3>Or Try These Examples:</h3>
+                <div class="button-group">
+                    <button class="btn btn--outline btn--sm" onclick="loadPreset(0)">Example 1: Basic</button>
+                    <button class="btn btn--outline btn--sm" onclick="loadPreset(1)">Example 2: Medium</button>
+                    <button class="btn btn--outline btn--sm" onclick="loadPreset(2)">Example 3: Burst Error</button>
+                </div>
+            </div>
+
+            <button class="btn btn--primary btn--lg" onclick="startEncoding()">🚀 Start Encoding</button>
+        </section>
+
+        <!-- Encoding Section (Sender) -->
+        <section class="card sender-section" id="encodingSection" style="display: none;">
+            <h2>📤 Step 2: Sender - CRC Encoding</h2>
+            <div class="process-display">
+                <div class="process-step">
+                    <h3>Original Data</h3>
+                    <div class="data-display" id="originalData"></div>
+                </div>
+                
+                <div class="process-step">
+                    <h3>Padded Data (Append <span id="paddingCount"></span> zeros)</h3>
+                    <div class="data-display" id="paddedData"></div>
+                </div>
+                
+                <div class="process-step">
+                    <h3>Generator Polynomial</h3>
+                    <div class="data-display" id="generatorDisplay"></div>
+                </div>
+                
+                <div class="calculation-section">
+                    <h3>📊 Modulo-2 Division Process</h3>
+                    <div class="calculation-image-container">
+                        <img src="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/b7372f5b400309692d1096eacd64d775/150ddfdb-41a7-47cc-bae2-22b420e9e8dc/b3226c6a.png" alt="CRC Calculation Example" class="calculation-image">
+                    </div>
+                    <div id="divisionSteps" class="division-steps"></div>
+                </div>
+                
+                <div class="process-step highlight-result">
+                    <h3>✅ CRC Bits (Remainder)</h3>
+                    <div class="data-display crc-result" id="crcResult"></div>
+                </div>
+                
+                <div class="process-step highlight-result">
+                    <h3>📦 Encoded Data (Original + CRC)</h3>
+                    <div class="data-display encoded-result" id="encodedData"></div>
+                </div>
+            </div>
+            
+            <button class="btn btn--primary btn--lg" onclick="proceedToTransmission()">➡️ Proceed to Transmission</button>
+        </section>
+
+        <!-- Transmission Section -->
+        <section class="card transmission-section" id="transmissionSection" style="display: none;">
+            <h2>📡 Step 3: Transmission Channel</h2>
+            <div class="transmission-display">
+                <div class="process-step">
+                    <h3>Data Ready for Transmission</h3>
+                    <div class="data-display" id="readyData"></div>
+                </div>
+                
+                <div class="error-options">
+                    <h3>Simulate Transmission Scenario</h3>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="errorType" value="none" checked>
+                            <span class="radio-text">
+                                <strong>No Error</strong>
+                                <small>Clean transmission with no bit errors</small>
+                            </span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="errorType" value="single">
+                            <span class="radio-text">
+                                <strong>Single Bit Error</strong>
+                                <small>One random bit gets flipped during transmission</small>
+                            </span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="errorType" value="burst">
+                            <span class="radio-text">
+                                <strong>Burst Error</strong>
+                                <small>Multiple consecutive bits get corrupted</small>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+                
+                <button class="btn btn--primary btn--lg" onclick="transmitData()">📨 Transmit Data</button>
+                
+                <div id="transmittedDataSection" style="display: none;">
+                    <div class="process-step">
+                        <h3>Received Data at Receiver</h3>
+                        <div class="data-display" id="receivedData"></div>
+                        <div id="errorIndicator" class="error-indicator"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn btn--primary btn--lg" id="decodeBtn" onclick="startDecoding()" style="display: none;">🔍 Decode &amp; Check for Errors</button>
+        </section>
+
+        <!-- Decoding Section (Receiver) -->
+        <section class="card receiver-section" id="decodingSection" style="display: none;">
+            <h2>📥 Step 4: Receiver - Error Detection</h2>
+            <div class="process-display">
+                <div class="process-step">
+                    <h3>Received Data</h3>
+                    <div class="data-display" id="receiverData"></div>
+                </div>
+                
+                <div class="process-step">
+                    <h3>Generator Polynomial</h3>
+                    <div class="data-display" id="receiverGenerator"></div>
+                </div>
+                
+                <div class="calculation-section">
+                    <h3>📊 Modulo-2 Division at Receiver</h3>
+                    <div id="receiverDivisionSteps" class="division-steps"></div>
+                </div>
+                
+                <div class="process-step">
+                    <h3>Remainder</h3>
+                    <div class="data-display" id="receiverRemainder"></div>
+                </div>
+                
+                <div class="error-detection-result" id="errorDetectionResult"></div>
+            </div>
+            
+            <button class="btn btn--primary btn--lg" onclick="showSummary()">📊 View Summary</button>
+        </section>
+
+        <!-- Summary Section -->
+        <section class="card summary-section" id="summarySection" style="display: none;">
+            <h2>📊 Summary &amp; Results</h2>
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <h3>Original Data</h3>
+                    <p id="summaryOriginal"></p>
+                </div>
+                <div class="summary-card">
+                    <h3>Generator</h3>
+                    <p id="summaryGenerator"></p>
+                </div>
+                <div class="summary-card">
+                    <h3>CRC Bits</h3>
+                    <p id="summaryCRC"></p>
+                </div>
+                <div class="summary-card">
+                    <h3>Encoded Data</h3>
+                    <p id="summaryEncoded"></p>
+                </div>
+                <div class="summary-card">
+                    <h3>Received Data</h3>
+                    <p id="summaryReceived"></p>
+                </div>
+                <div class="summary-card">
+                    <h3>Error Status</h3>
+                    <p id="summaryStatus"></p>
+                </div>
+            </div>
+            
+            <div class="statistics">
+                <h3>Statistics</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span class="stat-label">Data Length:</span>
+                        <span class="stat-value" id="statDataLength"></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">CRC Bits:</span>
+                        <span class="stat-value" id="statCRCBits"></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Total Frame Length:</span>
+                        <span class="stat-value" id="statFrameLength"></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Error Type:</span>
+                        <span class="stat-value" id="statErrorType"></span>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn btn--primary btn--lg" onclick="resetSimulation()">🔄 New Simulation</button>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
